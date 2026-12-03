@@ -1,5 +1,7 @@
 # Threads / FB 追蹤警報（電腦版）
 
+> 📖 **新手圖文教學（如何建立 Discord 伺服器、取得 Webhook 網址與儀表板設定截圖）請看 [`docs/GUIDE.md`](../docs/GUIDE.md)。**
+
 **不用登入 Threads 或 Facebook**，在電腦上用背景瀏覽器定時打開指定帳號的公開個人頁／粉專，一有新**串文**、新**留言**或新 **Facebook 文章**，就：
 
 - 傳到你的 **Discord** 頻道（手機裝 Discord 就能收到推播）

@@ -1,5 +1,7 @@
 # Threads / FB 追蹤警報
 
+> 📖 **完整圖文使用說明（含建立 Discord 伺服器與 Webhook 截圖教學）請看 [`docs/GUIDE.md`](docs/GUIDE.md)。**
+>
 > **電腦版（不用登入 Threads 或 Facebook，透過 Discord 或網頁通知）在 [`pc-watcher/`](pc-watcher/README.md)。** 以下是 Android App 的說明。
 
 追蹤指定的 Threads 與 Facebook 公開帳號／粉專，一有新串文、留言或 FB 文章就在手機上**全螢幕響鈴**（鎖屏時會直接亮屏蓋過鎖定畫面，像鬧鐘一樣）。
