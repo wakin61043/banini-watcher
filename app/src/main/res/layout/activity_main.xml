@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FAFAFA"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/app_name"
+            android:textColor="#111111"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <TextView
+            style="@style/Label"
+            android:text="要追蹤的 Threads 帳號（不含 @，一行一個）" />
+
+        <EditText
+            android:id="@+id/etAccounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="例如：zuck"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="2" />
+
+        <TextView
+            style="@style/Label"
+            android:text="要追蹤的 Facebook 公開帳號／粉專（一行一個，可貼帳號或完整網址）" />
+
+        <EditText
+            android:id="@+id/etFbAccounts"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="例如：NASA 或 https://www.facebook.com/zuck"
+            android:inputType="textMultiLine|textNoSuggestions"
+            android:minLines="2" />
+
+        <!-- Mode 1 -->
+        <TextView
+            style="@style/Section"
+            android:text="① 即時模式：攔截 Threads / Facebook App 的通知" />
+
+        <TextView
+            style="@style/Desc"
+            android:text="在 Threads 或 Facebook App 開啟該帳號的貼文通知（鈴鐺／最愛）。推播進來時本 App 立刻全螢幕響鈴。如果 FB 通知顯示的是粉專中文名稱，請把顯示名稱填進下方的「額外比對關鍵字」。" />
+
+        <CheckBox
+            android:id="@+id/cbListener"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="啟用通知攔截" />
+
+        <TextView
+            style="@style/Label"
+            android:text="額外比對關鍵字（例如對方的顯示名稱，一行一個，可留空）" />
+
+        <EditText
+            android:id="@+id/etKeywords"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minLines="1" />
+
+        <TextView
+            style="@style/Label"
+            android:text="排除關鍵字（通知含這些字就不響，例如「按讚」「開始追蹤」；確切字樣請看下方紀錄）" />
+
+        <EditText
+            android:id="@+id/etExcludes"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="textMultiLine"
+            android:minLines="1" />
+
+        <!-- Mode 2 -->
+        <TextView
+            style="@style/Section"
+            android:text="② 輪詢模式：定時檢查 Threads 與 FB 公開頁" />
+
+        <TextView
+            style="@style/Desc"
+            android:text="在背景用內建瀏覽器定時打開 Threads 個人頁（及回覆分頁）與 Facebook 公開粉專頁，比對有沒有新文章。FB 採免登入抓取公開頁（不公開帳號抓不到）；Threads 回覆分頁建議先按「登入 Threads」。間隔建議 60 秒以上。" />
+
+        <CheckBox
+            android:id="@+id/cbPoll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:text="啟用輪詢" />
+
+        <CheckBox
+            android:id="@+id/cbReplies"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="同時檢查「回覆」分頁（抓留言）" />
+
+        <TextView
+            style="@style/Label"
+            android:text="檢查間隔（秒，最少 30）" />
+
+        <EditText
+            android:id="@+id/etInterval"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:inputType="number" />
+
+        <Button
+            android:id="@+id/btnLogin"
+            style="@style/Btn"
+            android:text="登入 Threads（輪詢用）" />
+
+        <Button
+            android:id="@+id/btnSave"
+            style="@style/Btn"
+            android:layout_marginTop="16dp"
+            android:text="儲存並套用" />
+
+        <Button
+            android:id="@+id/btnTest"
+            style="@style/Btn"
+            android:text="測試全螢幕警報（5 秒後響，可先鎖屏）" />
+
+        <!-- Permissions -->
+        <TextView
+            style="@style/Section"
+            android:text="權限" />
+
+        <TextView
+            android:id="@+id/tvPerm"
+            style="@style/Desc"
+            android:textColor="#222222"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnPermNotif"
+            style="@style/Btn"
+            android:text="允許本 App 發通知" />
+
+        <Button
+            android:id="@+id/btnPermListener"
+            style="@style/Btn"
+            android:text="開啟「通知存取權」（即時模式必需）" />
+
+        <TextView
+            style="@style/Desc"
+            android:text="如果通知存取權的開關是灰色的（自行安裝的 App 會被限制）：按下方「App 資訊」→ 右上角 ⋮ →「允許受限制的設定」，再回來開啟。" />
+
+        <Button
+            android:id="@+id/btnAppInfo"
+            style="@style/Btn"
+            android:text="App 資訊" />
+
+        <Button
+            android:id="@+id/btnPermFsi"
+            style="@style/Btn"
+            android:text="允許全螢幕通知" />
+
+        <Button
+            android:id="@+id/btnPermOverlay"
+            style="@style/Btn"
+            android:text="允許顯示在其他應用程式上層（選用）" />
+
+        <Button
+            android:id="@+id/btnPermBattery"
+            style="@style/Btn"
+            android:text="電池設為不受限制（輪詢模式必需）" />
+
+        <!-- Log -->
+        <TextView
+            style="@style/Section"
+            android:text="紀錄" />
+
+        <TextView
+            style="@style/Desc"
+            android:text="即時模式會記下每一則收到的 Threads / FB 通知原文，可用來調整比對與排除關鍵字。" />
+
+        <Button
+            android:id="@+id/btnClearLog"
+            style="@style/Btn"
+            android:text="清除紀錄" />
+
+        <TextView
+            android:id="@+id/tvLog"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="#FFFFFF"
+            android:fontFamily="monospace"
+            android:padding="8dp"
+            android:textColor="#333333"
+            android:textIsSelectable="true"
+            android:textSize="12sp" />
+    </LinearLayout>
+</ScrollView>

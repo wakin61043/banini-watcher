@@ -1,0 +1,13 @@
+{
+  "accounts": ["zuck"],
+  "fbAccounts": ["NASA"],
+  "checkReplies": true,
+  "intervalSec": 60,
+  "concurrency": 2,
+  "maxAgeMinutes": 180,
+  "discordWebhookUrl": "",
+  "discordMention": "",
+  "port": 8787,
+  "host": "127.0.0.1",
+  "headless": true
+}

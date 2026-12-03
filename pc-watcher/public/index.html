@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Threads / FB 追蹤警報</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e0245e' d='M12 22c1.1 0 2-.9 2-2h-4c0 1.1.89 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #0e0f12; --panel: #17191e; --line: #262a31; --text: #e8eaed; --dim: #8b919b;
+    --accent: #e0245e; --ok: #2fbf71; --warn: #f0a020;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.55 system-ui, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: rgba(14,15,18,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header h1 { font-size: 18px; margin: 0; display: flex; align-items: center; gap: 8px; }
+  .pill { font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); color: var(--dim); }
+  .pill.ok { color: var(--ok); border-color: #1f5a3a; }
+  .pill.bad { color: var(--warn); border-color: #6a4a12; }
+  .spacer { flex: 1; }
+  button { font: inherit; cursor: pointer; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); padding: 7px 14px; }
+  button:hover { border-color: #3a404a; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  main { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; padding: 20px; max-width: 1280px; margin: 0 auto; }
+  @media (max-width: 900px) { main { grid-template-columns: 1fr; padding: 12px; } }
+  section { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  section + section { margin-top: 20px; }
+  h2 { font-size: 15px; margin: 0 0 12px; color: var(--dim); font-weight: 600; letter-spacing: .02em; }
+  #unlock { display: flex; align-items: center; gap: 12px; margin: 16px 20px 0; padding: 12px 16px; border-radius: 12px; background: #2a1520; border: 1px solid #5a2138; }
+  #unlock[hidden] { display: none; }
+  #unlock p { margin: 0; flex: 1; }
+  .card { border-top: 1px solid var(--line); padding: 14px 0; display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; }
+  .card:first-child { border-top: 0; padding-top: 0; }
+  .card .meta { font-size: 13px; color: var(--dim); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .card .who { color: var(--text); font-weight: 600; }
+  .badge { font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #2a1520; color: #ff8fb1; }
+  .badge.reply { background: #142433; color: #8cc8ff; }
+  .badge.fb { background: #132a47; color: #70b5ff; }
+  .card .text { grid-column: 1; white-space: pre-wrap; word-break: break-word; display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .card img { grid-column: 2; grid-row: 1 / span 3; width: 84px; height: 84px; object-fit: cover; border-radius: 8px; background: #222; }
+  .card a.open { grid-column: 1; font-size: 13px; color: var(--accent); text-decoration: none; }
+  .empty { color: var(--dim); padding: 24px 0; text-align: center; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td { padding: 7px 4px; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:first-child td { border-top: 0; }
+  td.st { width: 22px; }
+  td.when { color: var(--dim); white-space: nowrap; text-align: right; font-size: 13px; }
+  .err { color: var(--warn); font-size: 13px; }
+  .note { color: var(--dim); font-size: 13px; }
+  #roundInfo { font-size: 13px; color: var(--dim); margin-top: 10px; }
+  label { display: block; font-size: 13px; color: var(--dim); margin: 12px 0 4px; }
+  label.inline { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: 14px; }
+  input[type=text], input[type=number], input[type=url], textarea { width: 100%; font: inherit; color: var(--text); background: #0f1115; border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+  textarea { min-height: 76px; resize: vertical; }
+  .row { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .hint { font-size: 12px; color: var(--dim); margin-top: 4px; }
+  #lockedNote { color: var(--warn); font-size: 13px; margin-bottom: 8px; }
+  #toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 20; }
+  .toast { background: #22262e; border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; max-width: 360px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
+  .toast.error { border-color: #6a4a12; }
+
+  /* full-screen alarm */
+  #alarm { position: fixed; inset: 0; z-index: 50; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 32px; text-align: center; background: var(--accent); color: #fff; animation: flash 1s steps(2, start) infinite; }
+  #alarm.show { display: flex; }
+  @keyframes flash { 50% { background: #a8123f; } }
+  #alarm .bell { font-size: 72px; animation: ring .5s ease-in-out infinite alternate; }
+  @keyframes ring { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+  #alarm h2 { color: #fff; font-size: clamp(26px, 5vw, 44px); margin: 0; }
+  #alarm .body { font-size: clamp(16px, 2.4vw, 22px); max-width: 860px; white-space: pre-wrap; word-break: break-word; max-height: 40vh; overflow: auto; }
+  #alarm .more { font-size: 15px; opacity: .85; }
+  #alarm .btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  #alarm button { font-size: 20px; padding: 14px 34px; border-radius: 12px; border: 0; }
+  #alarm .go { background: #fff; color: var(--accent); font-weight: 700; }
+  #alarm .ack { background: rgba(0,0,0,.35); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🔔 Threads / FB 追蹤警報</h1>
+  <span id="conn" class="pill">連線中…</span>
+  <span id="watchPill" class="pill">—</span>
+  <span class="spacer"></span>
+  <button id="btnCheck">立即檢查</button>
+  <button id="btnTestAlert">測試網頁警報</button>
+</header>
+
+<div id="unlock">
+  <p>🔊 瀏覽器規定要先點一下才能發出聲音。點右邊按鈕啟用警報聲和桌面通知，然後這個分頁開著就好（可以縮到背景）。</p>
+  <button class="primary" id="btnUnlock">啟用聲音與通知</button>
+</div>
+
+<main>
+  <div>
+    <section>
+      <h2>偵測到的新動態</h2>
+      <div id="feed"><div class="empty">還沒有新動態。第一次檢查只會記下現有貼文，之後的新串文／留言會出現在這裡。</div></div>
+    </section>
+  </div>
+  <div>
+    <section>
+      <h2>追蹤狀態</h2>
+      <table id="targets"></table>
+      <div id="roundInfo"></div>
+    </section>
+    <section>
+      <h2>設定</h2>
+      <div id="lockedNote" hidden>設定只能在執行監控程式的那台電腦上修改。</div>
+      <form id="cfgForm">
+        <label for="accounts">要追蹤的 Threads 帳號（不含 @，一行一個或用空白分隔）</label>
+        <textarea id="accounts" spellcheck="false" placeholder="zuck"></textarea>
+        <label class="inline"><input type="checkbox" id="checkReplies"> 也追蹤 Threads 留言（「回覆」分頁）</label>
+        <label for="fbAccounts">要追蹤的 Facebook 公開帳號／粉專（一行一個，可貼帳號或完整網址）</label>
+        <textarea id="fbAccounts" spellcheck="false" placeholder="NASA&#10;https://www.facebook.com/zuck&#10;profile.php?id=100044561550831"></textarea>
+        <div class="hint">免登入抓取公開粉專／公開帳號文章；非公開或設限的個人帳號無法讀取。</div>
+        <label for="intervalSec">檢查間隔（秒，最少 20）</label>
+        <input type="number" id="intervalSec" min="20" max="3600">
+        <div class="hint">越短越即時，但太頻繁可能被平台暫時擋下。建議 45–120 秒。</div>
+        <label for="discordWebhookUrl">Discord Webhook 網址（可留空）</label>
+        <input type="url" id="discordWebhookUrl" placeholder="https://discord.com/api/webhooks/…" autocomplete="off" spellcheck="false">
+        <div class="hint">Discord 頻道 → 編輯頻道 → 整合 → Webhook → 新 Webhook → 複製網址。</div>
+        <label for="discordMention">Discord 提及（可留空）</label>
+        <input type="text" id="discordMention" placeholder="@everyone 或 <@你的使用者ID>">
+        <div class="hint">加上提及，手機 Discord 才會強制推播（即使頻道被設為靜音）。</div>
+        <div class="row">
+          <button type="submit" class="primary" id="btnSave">儲存</button>
+          <button type="button" id="btnTestDiscord">測試 Discord</button>
+        </div>
+      </form>
+    </section>
+  </div>
+</main>
+
+<div id="alarm" role="alertdialog" aria-live="assertive">
+  <div class="bell">🔔</div>
+  <h2 id="alarmTitle"></h2>
+  <div class="body" id="alarmBody"></div>
+  <div class="more" id="alarmMore"></div>
+  <div class="btns">
+    <button class="go" id="alarmOpen">打開貼文</button>
+    <button class="ack" id="alarmAck">知道了</button>
+  </div>
+</div>
+
+<div id="toasts"></div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const kindName = (ev) => (ev.platform === 'facebook' ? '文章' : (ev.kind === 'reply' ? '留言' : '串文'));
+const displayWho = (ev) => (ev.platform === 'facebook' ? `[FB] ${ev.author || ev.user}` : `@${ev.user}`);
+const hasTargets = (cfg) => ((cfg?.accounts?.length || 0) + (cfg?.fbAccounts?.length || 0)) > 0;
+let state = { config: {}, status: { targets: {} }, events: [], canEdit: false };
+let formDirty = false;
+
+// ---------- server stream ----------
+function connect() {
+  const es = new EventSource('/stream');
+  es.onopen = () => setConn(true);
+  es.onerror = () => setConn(false);
+  es.addEventListener('state', (e) => {
+    state = JSON.parse(e.data);
+    renderFeed(); renderStatus();
+    if (!formDirty) fillForm();
+  });
+  es.addEventListener('status', (e) => { state.status = JSON.parse(e.data); renderStatus(); });
+  es.addEventListener('alert', (e) => {
+    const ev = JSON.parse(e.data);
+    if (!ev.test) { state.events = [ev, ...state.events.filter((x) => x.id !== ev.id)].slice(0, 100); renderFeed(); }
+    raiseAlarm(ev);
+  });
+  es.addEventListener('notice', (e) => { const n = JSON.parse(e.data); toast(n.message, n.level); });
+}
+function setConn(ok) {
+  const el = $('#conn');
+  el.textContent = ok ? '已連線' : '與監控程式斷線，重新連線中…';
+  el.className = 'pill ' + (ok ? 'ok' : 'bad');
+}
+
+// ---------- rendering ----------
+function ago(t) {
+  if (!t) return '—';
+  const s = Math.round((Date.now() - t) / 1000);
+  if (s < 60) return s + ' 秒前';
+  if (s < 3600) return Math.floor(s / 60) + ' 分鐘前';
+  if (s < 86400) return Math.floor(s / 3600) + ' 小時前';
+  return new Date(t).toLocaleString('zh-TW', { hour12: false });
+}
+function renderFeed() {
+  const list = state.events || [];
+  if (!list.length) return;
+  $('#feed').innerHTML = list.map((ev) => {
+    const isFb = ev.platform === 'facebook';
+    const badgeCls = isFb ? 'fb' : (ev.kind === 'reply' ? 'reply' : '');
+    const badgeText = isFb ? 'FB 文章' : kindName(ev);
+    const openLabel = isFb ? '在 Facebook 開啟 ↗' : '在 Threads 開啟 ↗';
+    return `
+    <div class="card">
+      <div class="meta"><span class="badge ${badgeCls}">${badgeText}</span>
+        <span class="who">${esc(displayWho(ev))}</span><span title="${esc(new Date(ev.ts || ev.detectedAt).toLocaleString('zh-TW'))}">${ago(ev.ts || ev.detectedAt)}</span>
+        ${ev.replyTo ? `<span>↪ 回覆 ${esc(ev.replyTo)}</span>` : ''}</div>
+      ${ev.image ? `<img src="${esc(ev.image)}" referrerpolicy="no-referrer" loading="lazy" alt="">` : ''}
+      <div class="text">${esc(ev.text || '（沒有文字）')}</div>
+      <a class="open" href="${esc(ev.url)}" target="_blank" rel="noopener">${openLabel}</a>
+    </div>`;
+  }).join('');
+}
+function renderStatus() {
+  const st = state.status || {};
+  const rows = Object.values(st.targets || {});
+  const configured = hasTargets(state.config);
+  $('#targets').innerHTML = rows.length ? rows.map((t) => {
+    const isFb = t.platform === 'facebook';
+    const name = isFb
+      ? `<span class="badge fb">FB</span> ${esc(t.author || t.user)}${t.author && t.author !== t.user ? ` <span class="note">(${esc(t.user)})</span>` : ''}`
+      : `@${esc(t.user)} <span class="note">· ${t.tab === 'replies' ? '留言' : '串文'}</span>`;
+    return `
+    <tr><td class="st">${t.ok === undefined ? '⏳' : t.ok ? '✅' : '⚠️'}</td>
+      <td>${name}<br>
+        ${t.ok === false ? `<span class="err">${esc(t.error)}</span>` : `<span class="note">${esc(t.note || '檢查中…')}</span>`}</td>
+      <td class="when">${ago(t.lastCheckAt)}</td></tr>`;
+  }).join('')
+    : `<tr><td class="note">${configured ? '第一次檢查進行中…' : '還沒有設定要追蹤的帳號。'}</td></tr>`;
+  const pill = $('#watchPill');
+  if (st.running) { pill.textContent = '檢查中…'; pill.className = 'pill ok'; }
+  else if (st.nextRoundAt) {
+    const s = Math.max(0, Math.round((st.nextRoundAt - Date.now()) / 1000));
+    pill.textContent = configured ? `${s} 秒後檢查` : '待設定';
+    pill.className = 'pill';
+  }
+  $('#roundInfo').textContent = st.round ? `已完成 ${st.round} 輪，上一輪耗時 ${(st.lastRoundMs / 1000).toFixed(1)} 秒` : '';
+}
+setInterval(renderStatus, 1000);
+setInterval(renderFeed, 30000);
+
+// ---------- settings ----------
+function fillForm() {
+  const c = state.config || {};
+  $('#accounts').value = (c.accounts || []).join('\n');
+  $('#fbAccounts').value = (c.fbAccounts || []).join('\n');
+  $('#checkReplies').checked = !!c.checkReplies;
+  $('#intervalSec').value = c.intervalSec || 60;
+  $('#discordWebhookUrl').value = c.discordWebhookUrl || '';
+  $('#discordMention').value = c.discordMention || '';
+  const locked = !state.canEdit;
+  $('#lockedNote').hidden = !locked;
+  for (const el of $('#cfgForm').elements) el.disabled = locked;
+}
+$('#cfgForm').addEventListener('input', () => { formDirty = true; });
+async function api(path, body) {
+  const r = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json', 'x-threads-watcher': '1' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || r.statusText);
+  return j;
+}
+$('#cfgForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  try {
+    await api('/api/config', {
+      accounts: $('#accounts').value,
+      fbAccounts: $('#fbAccounts').value,
+      checkReplies: $('#checkReplies').checked,
+      intervalSec: Number($('#intervalSec').value),
+      discordWebhookUrl: $('#discordWebhookUrl').value,
+      discordMention: $('#discordMention').value,
+    });
+    formDirty = false;
+    toast('已儲存，馬上開始檢查。');
+  } catch (err) { toast('儲存失敗：' + err.message, 'error'); }
+});
+$('#btnTestDiscord').onclick = async () => {
+  try { await api('/api/test-discord'); toast('已送出 Discord 測試訊息，去頻道看看。'); }
+  catch (err) { toast('Discord 測試失敗：' + err.message, 'error'); }
+};
+$('#btnTestAlert').onclick = () => api('/api/test-alert').catch((err) => toast(err.message, 'error'));
+$('#btnCheck').onclick = () => api('/api/check-now').then(() => toast('已要求立即檢查。')).catch((err) => toast(err.message, 'error'));
+
+// ---------- sound, notifications, full-screen alarm ----------
+let audioCtx = null;
+let beepTimer = null, titleTimer = null, stopTimer = null;
+const queue = [];
+
+$('#btnUnlock').onclick = async () => {
+  audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+  await audioCtx.resume();
+  beep(0); // confirms sound works
+  if ('Notification' in window && Notification.permission === 'default') {
+    try { await Notification.requestPermission(); } catch {}
+  }
+  $('#unlock').hidden = true;
+  const notif = !('Notification' in window) ? '這個瀏覽器不支援桌面通知（手機用 http 開啟時常見，請改用 Discord）'
+    : Notification.permission === 'granted' ? '桌面通知已開啟' : '桌面通知未允許，只會在分頁內響鈴';
+  toast('聲音已啟用。' + notif);
+};
+
+function beep(at) {
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime + at;
+  for (let i = 0; i < 3; i++) {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'square';
+    o.frequency.value = i % 2 ? 660 : 880;
+    g.gain.setValueAtTime(0.0001, t0 + i * 0.22);
+    g.gain.exponentialRampToValueAtTime(0.25, t0 + i * 0.22 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.22 + 0.2);
+    o.connect(g).connect(audioCtx.destination);
+    o.start(t0 + i * 0.22);
+    o.stop(t0 + i * 0.22 + 0.21);
+  }
+}
+
+function raiseAlarm(ev) {
+  queue.push(ev);
+  showAlarm();
+  if (!beepTimer) {
+    beep(0);
+    beepTimer = setInterval(() => { beep(0); if (navigator.vibrate) navigator.vibrate([400, 150, 400]); }, 1400);
+    stopTimer = setTimeout(stopSound, 5 * 60 * 1000); // stop ringing after 5 minutes; the screen stays up
+  }
+  if (!titleTimer) {
+    let on = false;
+    titleTimer = setInterval(() => { document.title = (on = !on) ? `🔴 ${displayWho(ev)} 新${kindName(ev)}！` : 'Threads / FB 追蹤警報'; }, 800);
+  }
+  if ('Notification' in window && Notification.permission === 'granted') {
+    try {
+      const n = new Notification(`${displayWho(ev)} 發了新${kindName(ev)}`, {
+        body: (ev.text || '').slice(0, 200), tag: ev.id, requireInteraction: true,
+      });
+      n.onclick = () => { window.focus(); window.open(ev.url, '_blank', 'noopener'); n.close(); };
+    } catch {}
+  }
+}
+function showAlarm() {
+  const ev = queue[queue.length - 1];
+  if (!ev) return;
+  $('#alarmTitle').textContent = `${displayWho(ev)} 發了新${kindName(ev)}`;
+  $('#alarmBody').textContent = (ev.replyTo ? `↪ 回覆 ${ev.replyTo}\n\n` : '') + (ev.text || '');
+  $('#alarmMore').textContent = queue.length > 1 ? `（共 ${queue.length} 則新動態）` : '';
+  $('#alarm').classList.add('show');
+}
+function stopSound() {
+  clearInterval(beepTimer); beepTimer = null;
+  clearTimeout(stopTimer); stopTimer = null;
+  if (navigator.vibrate) navigator.vibrate(0);
+}
+function dismiss() {
+  stopSound();
+  clearInterval(titleTimer); titleTimer = null;
+  document.title = 'Threads / FB 追蹤警報';
+  queue.length = 0;
+  $('#alarm').classList.remove('show');
+}
+$('#alarmAck').onclick = dismiss;
+$('#alarmOpen').onclick = () => {
+  const ev = queue[queue.length - 1];
+  if (ev) window.open(ev.url, '_blank', 'noopener');
+  dismiss();
+};
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#alarm').classList.contains('show')) dismiss(); });
+
+function toast(msg, level) {
+  const el = document.createElement('div');
+  el.className = 'toast' + (level === 'error' ? ' error' : '');
+  el.textContent = msg;
+  $('#toasts').appendChild(el);
+  setTimeout(() => el.remove(), level === 'error' ? 10000 : 4000);
+}
+
+connect();
+</script>
+</body>
+</html>
